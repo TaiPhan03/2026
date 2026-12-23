@@ -25,7 +25,102 @@
         .tag-ai { display: inline-block; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; margin-right: 3px; background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.45); color: #c4b5fd; font-weight: 600; }
         .tag-color { display: inline-block; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; margin-right: 3px; background: rgba(251,146,60,0.15); border: 1px solid rgba(251,146,60,0.45); color: #fdba74; font-weight: 600; }
         .tag-3d { display: inline-block; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; margin-right: 3px; background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.45); color: #c4b5fd; font-weight: 600; }
+
+        /* ── RATING FOR SERVICE ── */
+        .rating-box { --rate: 107,114,128; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px 18px; text-align: center; border-radius: 10px; border: 1px solid rgba(var(--rate),0.5); background: rgba(var(--rate),0.1); }
+        .rating-label { font-size: 13px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; }
+        .rating-value { font-size: 104px; line-height: 0.85; font-weight: 700; letter-spacing: -0.04em; color: rgb(var(--rate)); }
+        [data-rate^="S"] { --rate: 249,115,22; }   /* cam */
+        [data-rate^="A"] { --rate: 253,224,71; }   /* vàng */
+        [data-rate^="B"] { --rate: 59,130,246; }   /* xanh dương (B, B+) */
+        [data-rate^="C"] { --rate: 34,197,94; }    /* xanh lá */
+        [data-rate^="D"] { --rate: 156,163,175; }  /* xám */
+        .rating-wide { flex-direction: row; justify-content: center; gap: 32px; padding: 24px 32px; margin-bottom: 48px; }
+        .rating-wide .rating-label { font-size: 18px; }
+
+        /* ── TỔNG HỢP DỰ ÁN (dạng ngang) ── */
+        #work [id] { scroll-margin-top: 112px; }
+        .ov-frame { margin-bottom: 72px; padding: 24px; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; background: rgba(255,255,255,0.02); }
+        .ov-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; text-transform: uppercase; }
+        .ov-head h2 { font-size: 18px; font-weight: 700; letter-spacing: 0.12em; color: #60a5fa; }
+        .ov-head span { font-size: 12px; letter-spacing: 0.1em; color: #9ca3af; white-space: nowrap; }
+        .ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+        @media (min-width: 640px) { .ov-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+        @media (min-width: 1024px) { .ov-grid { grid-template-columns: repeat(7, minmax(0,1fr)); } }
+        .ov-card { position: relative; display: block; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; overflow: hidden; background: #0c0c0c; transition: border-color 0.3s; }
+        .ov-card:hover, .ov-card:focus-visible { border-color: #3b82f6; }
+        .ov-img { aspect-ratio: 16 / 10; overflow: hidden; }
+        .ov-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+        .ov-card:hover .ov-img img { transform: scale(1.05); }
+        .ov-text { padding: 10px 10px 12px; }
+        .ov-name { font-size: 13px; line-height: 1.3; font-weight: 700; color: #ffffff; }
+        .ov-tag { margin-top: 4px; font-size: 10px; line-height: 1.35; letter-spacing: 0.04em; text-transform: uppercase; color: #9ca3af; }
+        .ov-rate { position: absolute; top: 6px; right: 6px; min-width: 30px; padding: 5px 7px; border-radius: 6px; font-size: 18px; line-height: 1; font-weight: 700; text-align: center; color: rgb(var(--rate)); background: rgba(5,5,5,0.85); border: 1px solid rgba(var(--rate),0.6); }
+        /* Cột "Danh sách dự án": chỉ hiện khi đã cuộn qua khung tổng hợp */
+        #toc { max-height: calc(100vh - 7rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.25) transparent; transition: opacity 0.35s ease, visibility 0.35s; }
+        #toc.toc-hidden { opacity: 0; visibility: hidden; }
     </style>
+    <script>
+        // ══ CẬP NHẬT RATING TẠI ĐÂY ══
+        // Điền S, A, B+, B, C hoặc D vào giữa 2 dấu nháy. Để trống '' sẽ hiện dấu "–" màu xám.
+        const RATINGS = {
+            'PUBGM-LuuLy':           'S',  // PUBGM Lưu Ly Hồ Tiên
+            'PM-3kf':                'A',   // Tam Quốc Huyễn Tướng - 1st Ani
+            'ai-generateTTLM-Ngami': 'B+', // TTLM Nga Mi Story
+            'ai-generateTFSVD':      'S',  // TotalFootball SVĐ Trống Đồng
+            'ai-generatePowUA02':    'B',  // GunPowMobi UA02
+            'ai-generatePowUA04':    'B',  // GunPowMobi UA04
+            'ai-generateGunUA02':    'B',  // GunnyMobi UA02
+            'ai-generateNL':         'B',  // NgoaLong WC
+            'ai-generate':           'B',  // TTLM
+            'KTO-DNKT':              'B',  // KTO DNKT
+            'jx-tet-2026':           'B+', // JX Tết 2026
+            'kto-pbm':               'B',  // KTO TVC PBM
+            'jx2-pbm':               'B',  // JX2.0 TVC PBM
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-rating-for]').forEach(box => {
+                const rate = (RATINGS[box.dataset.ratingFor] || '').trim().toUpperCase();
+                box.dataset.rate = rate;
+                box.querySelector('.rating-value').textContent = rate || '–';
+            });
+        });
+        // Khung "Tổng hợp dự án": tạo thẻ từ các mục trong danh sách bên trái
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('ov-grid');
+            const items = document.querySelectorAll('#toc a[href^="#"]');
+            const add = (parent, cls, text) => {
+                const el = document.createElement('div');
+                el.className = cls;
+                if (text) el.textContent = text;
+                return parent.appendChild(el);
+            };
+            items.forEach(a => {
+                const card = document.createElement('a');
+                card.className = 'ov-card';
+                card.href = a.getAttribute('href');
+                const img = document.createElement('img');
+                img.src = a.querySelector('img').getAttribute('src');
+                img.alt = '';
+                add(card, 'ov-img').appendChild(img);
+                const spans = a.querySelectorAll('span');   // số thứ tự, tên, hạng mục
+                const text = add(card, 'ov-text');
+                add(text, 'ov-name', spans[1].textContent);
+                add(text, 'ov-tag', spans[2].textContent);
+                const rate = (RATINGS[card.hash.slice(1)] || '').trim().toUpperCase();
+                if (rate) add(card, 'ov-rate', rate).dataset.rate = rate;
+                grid.appendChild(card);
+            });
+            document.getElementById('ov-count').textContent = items.length + ' dự án';
+
+            // Ẩn cột bên trái khi còn thấy khung tổng hợp, hiện lại khi khung đã cuộn khuất dưới thanh menu
+            const toc = document.getElementById('toc');
+            const headerH = document.querySelector('header').offsetHeight;
+            new IntersectionObserver(([e]) => {
+                toc.classList.toggle('toc-hidden', e.isIntersecting || e.boundingClientRect.top > headerH);
+            }, { rootMargin: `-${headerH}px 0px 0px 0px` }).observe(document.querySelector('.ov-frame'));
+        });
+    </script>
 </head>
 <body>
 
@@ -60,11 +155,17 @@
         <!-- WORK SECTION -->
         <section id="work" class="max-w-7xl mx-auto px-6 py-24 border-t border-white/5">
 
+            <!-- ── TỔNG HỢP DỰ ÁN (dạng ngang): tự lấy từ "Danh sách dự án" bên trái ── -->
+            <div class="ov-frame">
+                <div class="ov-head"><h2>Tổng hợp dự án</h2><span id="ov-count"></span></div>
+                <div class="ov-grid" id="ov-grid"></div>
+            </div>
+
             <!-- 2-col layout: sticky TOC left + content right -->
             <div class="flex gap-8 items-start">
 
             <!-- ── MỤC LỤC STICKY TRÁI ── -->
-            <div class="hidden lg:block w-52 shrink-0 sticky top-24 self-start">
+            <div id="toc" class="hidden lg:block w-52 shrink-0 sticky top-24 self-start">
                 <p class="text-xs tracking-[0.2em] uppercase font-bold text-blue-400 mb-3 px-2 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]">Danh sách dự án</p>
                 <div class="border border-white/5 rounded-lg overflow-hidden">
                     <a href="#AI-matting" class="relative flex flex-col px-4 py-3 hover:bg-white/[0.04] transition-colors group border-b border-white/[0.04] overflow-hidden">
@@ -77,6 +178,17 @@
                             <span class="text-xs font-medium text-white/70 group-hover:text-white transition-colors">Development</span>
                         </div>
                         <span class="relative z-10 text-[8px] tracking-wider uppercase text-blue-400/50 pl-5">AI Matting Tool</span>
+                    </a>
+                    <a href="#PUBGM-LuuLy" class="relative flex flex-col px-4 py-3 hover:bg-white/[0.04] transition-colors group border-b border-white/[0.04] overflow-hidden">
+                        <div class="absolute inset-0 z-0">
+                            <img src="imgsticky_PUBGM-LuuLy.jpg" alt="" class="w-full h-full object-cover opacity-70 group-hover:opacity-80 transition-opacity">
+                            <div class="absolute inset-0 bg-gradient-to-r from-[#050505]/80 to-transparent"></div>
+                        </div>
+                        <div class="relative z-10 flex items-center gap-2 mb-1">
+                            <span class="text-[9px] text-white/20 font-mono">01</span>
+                            <span class="text-xs font-medium text-white/70 group-hover:text-white transition-colors">PUBGM Lưu Ly Hồ Tiên</span>
+                        </div>
+                        <span class="relative z-10 text-[8px] tracking-wider uppercase text-yellow-400/50 pl-5">PM</span>
                     </a>
                     <a href="#PM-3kf" class="relative flex flex-col px-4 py-3 hover:bg-white/[0.04] transition-colors group border-b border-white/[0.04] overflow-hidden">
                         <div class="absolute inset-0 z-0">
@@ -259,6 +371,69 @@
 </div>
 <div style="height: 120px;"></div>
 <div style="height: 100px;"></div>
+<!-- ── PUBGM LƯU LY HỒ TIÊN ── -->
+<div class="min-w-0">
+                    <div id="PUBGM-LuuLy" class="relative rounded-xl overflow-hidden mb-24">
+                        <div class="relative z-10 px-8 py-16 border border-white/5 bg-white/[0.01] rounded-xl">
+                            <div class="text-center mb-16">
+                                <h2 class="text-4xl font-bold tracking-tighter uppercase">GS3 PUBGM Lưu Ly Hồ Tiên - Project Management</h2>
+                                <p class="text-blue-500 text-[10px] tracking-[0.3em] uppercase mt-2">TaiPT — AI VFX Compositing Artist · Development</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 items-start w-full">
+                                <div class="md:col-span-3 w-full">
+                                    <img src="PUBGM_LuuLyHoTien.jpg" alt="PUBGM Lưu Ly Hồ Tiên" class="block w-full h-auto rounded-lg border border-white/10">
+                                </div>
+                                <div class="md:col-span-1 flex flex-col bg-white/[0.02] border border-white/5 p-6 rounded-lg backdrop-blur-sm w-full md:max-w-xs md:h-full justify-self-start md:justify-self-end">
+                                    <div class="space-y-5 text-xs">
+                                        <h4 class="text-xs font-bold tracking-widest text-blue-500 uppercase mb-4">Project Details</h4>
+                                        <div class="border-b border-white/5 pb-3">
+                                            <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Tags</span>
+                                            <div class="flex flex-wrap gap-1.5 mt-1">
+                                                <span class="text-[9px] bg-white/5 border border-white/10 px-2 py-0.5 rounded text-gray-300">Live Action</span>
+                                                <span class="text-[9px] bg-white/5 border border-white/10 px-2 py-0.5 rounded text-gray-300">TVC</span>
+                                            </div>
+                                        </div>
+                                        <div class="border-b border-white/5 pb-3">
+                                            <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Timeline</span>
+                                            <span class="text-gray-300 font-medium">10 working days</span>
+                                        </div>
+                                        <div class="border-b border-white/5 pb-3">
+                                            <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Task</span>
+                                            <span class="text-gray-300 font-medium">QC</span>
+                                        </div>
+                                        <div class="rating-box" data-rating-for="PUBGM-LuuLy"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
+                                        <div class="flex flex-col gap-3 w-full py-6">
+    
+    <a href="https://www.facebook.com/share/r/1FgVZ58GfU/" 
+       target="_blank" rel="noopener" 
+       class="group flex items-center justify-center gap-2.5 px-9 py-3 bg-blue-600 rounded-lg text-xs text-white font-bold tracking-[0.12em] uppercase transition-all duration-300 ease-in-out hover:bg-green-500 hover:shadow-[0_8px_20px_rgba(34,197,94,0.35)] shadow-md shadow-blue-900/10">
+        
+        <span>Watch Video</span>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform duration-300">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+        </svg>
+        
+    </a>
+    <a href="https://docs.google.com/presentation/d/1JycBk-L6xTtmw0tkeiS_SvWz7z47fUo7ekcqmSeFPpo/edit?usp=sharing" 
+       target="_blank" rel="noopener" 
+       class="group flex items-center justify-center gap-2.5 px-9 py-3 bg-white/5 border border-white/20 rounded-lg text-xs text-white font-bold tracking-[0.12em] uppercase transition-all duration-300 ease-in-out hover:bg-green-500 hover:shadow-[0_8px_20px_rgba(34,197,94,0.35)] shadow-md shadow-blue-900/10">
+        
+        <span>Post Notes</span>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform duration-300">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+        </svg>
+        
+    </a>
+</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+</div>
+<div style="height: 200px;"></div>
 <div class="flex-1 min-w-0">
                     <div id="PM-3kf" class="relative rounded-xl overflow-hidden mb-24">
                         
@@ -268,7 +443,7 @@
                                                 
                         <div class="relative z-10 px-8 py-16 border border-white/5 bg-white/[0.01] rounded-xl">
                             <div class="text-center mb-16">
-                                <h2 class="text-4xl font-bold tracking-tighter uppercase">GS2 3KF 1st Ani - Project Managemant</h2>
+                                <h2 class="text-4xl font-bold tracking-tighter uppercase">GS2 3KF 1st Ani - Project Management</h2>
                                 <p class="text-blue-500 text-[10px] tracking-[0.3em] uppercase mt-2">TaiPT — AI VFX Compositing Artist · Development</p>
                             </div>
 
@@ -311,10 +486,7 @@
                                             <span class="text-gray-300 font-medium">PIC, AI Generate, Compositing, Edit Video, Online Video</span>
                                         </div>
 
-                                        <div>
-                                            <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Rating for service</span>
-                                            <span class="text-gray-300 font-medium">A </span>
-                                        </div>
+                                        <div class="rating-box" data-rating-for="PM-3kf"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                         <div class="flex justify-center w-full py-6">
     
     <a href="https://docs.google.com/presentation/d/129TaiB3huT_UtUI1rFJWbPluDaY-c14gDEcUpGMn8yw/edit?usp=sharing" 
@@ -390,6 +562,8 @@
                                             <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Team Size</span>
                                             <span class="text-gray-300 font-medium">Solo (1 Member)</span>
                                         </div>
+
+                                        <div class="rating-box" data-rating-for="ai-generateTTLM-Ngami"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                     </div>
                                 </div>
                                   </div>
@@ -451,6 +625,8 @@
                                             <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Team Size</span>
                                             <span class="text-gray-300 font-medium">Solo (1 Member)</span>
                                         </div>
+
+                                        <div class="rating-box" data-rating-for="ai-generateTFSVD"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                     </div>
                                 </div>
                                   </div>
@@ -512,6 +688,8 @@
                                             <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Team Size</span>
                                             <span class="text-gray-300 font-medium">Solo (1 Member)</span>
                                         </div>
+
+                                        <div class="rating-box" data-rating-for="ai-generatePowUA02"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                     </div>
                                 </div>
                                   </div>
@@ -573,6 +751,8 @@
                                             <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Team Size</span>
                                             <span class="text-gray-300 font-medium">Solo (1 Member)</span>
                                         </div>
+
+                                        <div class="rating-box" data-rating-for="ai-generatePowUA04"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                     </div>
                                 </div>
                                   </div>
@@ -634,6 +814,8 @@
                                             <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Team Size</span>
                                             <span class="text-gray-300 font-medium">Solo (1 Member)</span>
                                         </div>
+
+                                        <div class="rating-box" data-rating-for="ai-generateGunUA02"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                     </div>
                                 </div>
                                   </div>
@@ -698,6 +880,8 @@
                                             <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Team Size</span>
                                             <span class="text-gray-300 font-medium">Solo (1 Member)</span>
                                         </div>
+
+                                        <div class="rating-box" data-rating-for="ai-generateNL"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                     </div>
                                 </div>
                                   </div>
@@ -759,6 +943,8 @@
                                             <span class="text-gray-500 block uppercase tracking-wider text-[10px] mb-1">Team Size</span>
                                             <span class="text-gray-300 font-medium">Solo (1 Member)</span>
                                         </div>
+
+                                        <div class="rating-box" data-rating-for="ai-generate"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                                     </div>
                                 </div>
                                   </div>
@@ -780,6 +966,7 @@
                         <h2 id="KTO-DNKT" class="text-4xl font-bold tracking-tighter uppercase">GS1 KTO DNKT 2026</h2>
                         <p class="text-blue-500 text-[10px] tracking-[0.3em] uppercase mt-2">TaiPT — AI VFX Compositing Artist · Shot Report</p>
                     </div>
+                    <div class="rating-box rating-wide" data-rating-for="KTO-DNKT"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                     <div class="grid grid-cols-2 md:grid-cols-5 divide-x divide-y md:divide-y-0 divide-white/5 border border-white/5 rounded-lg overflow-hidden mb-12">
                         <div class="bg-[#050505] p-8 text-center">
                             <p class="text-[9px] tracking-[0.25em] uppercase text-white/50 mb-3">Shots phụ trách</p>
@@ -877,6 +1064,7 @@
                         <h2 id="jx-tet-2026" class="text-4xl font-bold tracking-tighter uppercase">GS1 JX Tết 2026</h2>
                         <p class="text-blue-500 text-[10px] tracking-[0.3em] uppercase mt-2">TaiPT — VFX Compositing Artist · Shot Report</p>
                     </div>
+                    <div class="rating-box rating-wide" data-rating-for="jx-tet-2026"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                     <div class="grid grid-cols-2 md:grid-cols-5 divide-x divide-y md:divide-y-0 divide-white/5 border border-white/5 rounded-lg overflow-hidden mb-12">
                         <div class="bg-[#050505] p-8 text-center">
                             <p class="text-[9px] tracking-[0.25em] uppercase text-white/50 mb-3">Shots phụ trách</p>
@@ -1041,6 +1229,7 @@
                         <h2 id="kto-pbm" class="text-4xl font-bold tracking-tighter uppercase">GS1 KTO TVC PBM 03/2026</h2>
                         <p class="text-blue-500 text-[10px] tracking-[0.3em] uppercase mt-2">TaiPT — VFX Compositing Artist · Shot Report</p>
                     </div>
+                    <div class="rating-box rating-wide" data-rating-for="kto-pbm"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                     <div class="grid grid-cols-2 md:grid-cols-5 divide-x divide-y md:divide-y-0 divide-white/5 border border-white/5 rounded-lg overflow-hidden mb-12">
                         <div class="bg-[#050505] p-8 text-center"><p class="text-[9px] tracking-[0.25em] uppercase text-white/50 mb-3">Shots phụ trách</p><p class="text-5xl font-bold text-blue-400 tracking-tighter leading-none">32</p><p class="text-[10px] text-white/40 mt-2 tracking-wide">/ 32 tổng số shots</p></div>
                         <div class="bg-[#050505] p-8 text-center"><p class="text-[9px] tracking-[0.25em] uppercase text-white/50 mb-3">Tỷ lệ đảm nhận</p><p class="text-5xl font-bold tracking-tighter leading-none">100<span class="text-2xl text-white/35">%</span></p><p class="text-[10px] text-white/40 mt-2 tracking-wide">of total project</p></div>
@@ -1152,6 +1341,7 @@
                         <h2 id="jx2-pbm" class="text-4xl font-bold tracking-tighter uppercase">JX2.0 TVC PBM 2026</h2>
                         <p class="text-blue-500 text-[10px] tracking-[0.3em] uppercase mt-2">TaiPT — VFX Compositing Artist · Shot Report</p>
                     </div>
+                    <div class="rating-box rating-wide" data-rating-for="jx2-pbm"><span class="rating-label">Rating for service</span><span class="rating-value">–</span></div>
                     <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-white/5 border border-white/5 rounded-lg overflow-hidden mb-12">
                         <div class="bg-[#050505] p-8 text-center"><p class="text-[9px] tracking-[0.25em] uppercase text-white/50 mb-3">Shots phụ trách</p><p class="text-5xl font-bold text-blue-400 tracking-tighter leading-none">34</p><p class="text-[10px] text-white/40 mt-2 tracking-wide">/ 34 tổng số shots</p></div>
                         <div class="bg-[#050505] p-8 text-center"><p class="text-[9px] tracking-[0.25em] uppercase text-white/50 mb-3">Tỷ lệ đảm nhận</p><p class="text-5xl font-bold tracking-tighter leading-none">100<span class="text-2xl text-white/35">%</span></p><p class="text-[10px] text-white/40 mt-2 tracking-wide">of total project</p></div>
